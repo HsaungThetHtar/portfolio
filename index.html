@@ -354,6 +354,16 @@
       </div>
 
       <ul class="plist">
+        <li class="proj" id="p-olistsql" data-tags="data solo">
+          <div><h3>E-commerce sales analysis in SQL</h3><p class="kind"><b>SQL analysis</b>, solo</p></div>
+          <p>Answered business questions about 96,203 orders on Olist, a Brazilian online marketplace, with SQL in SQLite. Late deliveries were 6.7% of orders but caused a third of all 1- and 2-star reviews, only 3% of customers ever ordered again, and the top 10% of sellers made 67% of sales.</p>
+          <div class="side"><div class="tools"><span class="tool">SQL</span><span class="tool">SQLite</span><span class="tool">Python</span></div><a href="https://github.com/HsaungThetHtar/olist-sql-analysis" target="_blank" rel="noopener">View code</a></div>
+        </li>
+        <li class="proj" id="p-olistdash" data-tags="data solo">
+          <div><h3>Sales and delivery dashboard</h3><p class="kind"><b>Dashboard</b>, solo</p></div>
+          <p>An interactive dashboard for the same marketplace, with filters for period, region and product category. It shows that late deliveries peaked at 19% in March 2018, when reviews fell to their lowest. The charts are hand-built in SVG, and a GitHub Actions workflow rebuilds the data automatically.</p>
+          <div class="side"><div class="tools"><span class="tool">JavaScript</span><span class="tool">SQL</span><span class="tool">GitHub Actions</span></div><a href="dashboard/" target="_blank" rel="noopener">Open dashboard</a> <a href="https://github.com/HsaungThetHtar/olist-sales-dashboard" target="_blank" rel="noopener">Code</a></div>
+        </li>
         <li class="proj" id="p-spotify" data-tags="data solo">
           <div><h3>Are songs getting shorter, sadder and louder?</h3><p class="kind"><b>Data analysis</b>, solo</p></div>
           <p>An analysis of 27,591 Spotify songs from 1970 to 2019. The median song is 24% shorter than in the late 1980s, happiness scores fell from about 0.62 to 0.46 after 2010, and all six genres show the same shift. A model trained on older songs could barely predict the popularity of new ones from their sound alone.</p>
@@ -433,7 +443,7 @@
       <h2 class="section-title">What I work with</h2>
       <p class="section-intro">The tools behind the projects above.</p>
       <div class="skills">
-        <div><h3>Analysing data</h3><p>Python, pandas, SQL and SQLite, Excel, SciPy, statsmodels, scikit-learn, regression, text classification, statistics, forecasting and data visualization.</p></div>
+        <div><h3>Analysing data</h3><p>Python, pandas, SQL (CTEs and window functions) and SQLite, dashboards, Excel, SciPy, statsmodels, scikit-learn, regression, text classification, statistics, forecasting and data visualization.</p></div>
         <div><h3>Collecting data</h3><p>Web scraping with requests and BeautifulSoup, data cleaning, and working with public datasets such as WAQI and CDC surveys.</p></div>
         <div><h3>Building software</h3><p>JavaScript, TypeScript, React, Node.js, FastAPI, Docker, pytest, MongoDB, MySQL, Git and GitHub, and working in teams.</p></div>
       </div>
@@ -480,6 +490,8 @@
   (function () {
     var projects = [
       { id: 'pm25', name: 'Bangkok PM2.5', x: 0.93, y: 0.12, kind: 'star', anchor: 'end' },
+      { id: 'p-olistsql', name: 'E-commerce SQL', x: 0.88, y: 0.03, kind: 'data', anchor: 'end' },
+      { id: 'p-olistdash', name: 'Sales dashboard', x: 0.6, y: 0.06, kind: 'data', anchor: 'middle' },
       { id: 'p-spotify', name: 'Spotify song trends', x: 0.84, y: 0.22, kind: 'data', anchor: 'end' },
       { id: 'p-condo', name: 'Bangkok condo prices', x: 0.97, y: 0.36, kind: 'data', anchor: 'end' },
       { id: 'p-happiness', name: 'World happiness', x: 0.76, y: 0.04, kind: 'data', anchor: 'end' },
