@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hsaung Thet Htar | Data Analytics Portfolio</title>
+<meta name="description" content="Hsaung Thet Htar, third-year Computer Engineering student at KMITL focused on data analytics with Python, SQL and Excel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #14213d;
+    --text: #2b3445;
+    --muted: #5d6779;
+    --line: #e3e7ee;
+    --bg: #ffffff;
+    --soft: #f5f7fa;
+    --accent: #1f5eff;
+    --accent-soft: #e8efff;
+    --radius: 12px;
+    --max: 1040px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.6;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+  /* Nav */
+  header.nav {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  header.nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+  .logo:hover { text-decoration: none; }
+  nav a { color: var(--muted); font-size: 15px; font-weight: 500; margin-left: 28px; }
+  nav a:hover { color: var(--ink); text-decoration: none; }
+
+  /* Hero */
+  .hero { padding: 96px 0 80px; border-bottom: 1px solid var(--line); }
+  .eyebrow {
+    display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--accent); background: var(--accent-soft);
+    padding: 6px 12px; border-radius: 999px; margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-family: "Source Serif 4", Georgia, serif;
+    font-size: clamp(40px, 6vw, 60px); line-height: 1.08; color: var(--ink);
+    letter-spacing: -0.02em; margin-bottom: 20px; font-weight: 600;
+  }
+  .hero p.lead { font-size: 20px; color: var(--muted); max-width: 640px; margin-bottom: 36px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 22px; border-radius: 8px; font-weight: 600; font-size: 15px;
+    border: 1px solid var(--ink); transition: background .15s, color .15s;
+  }
+  .btn.primary { background: var(--ink); color: #fff; }
+  .btn.primary:hover { background: #0b1427; text-decoration: none; }
+  .btn.ghost { color: var(--ink); background: transparent; }
+  .btn.ghost:hover { background: var(--soft); text-decoration: none; }
+
+  /* Sections */
+  section { padding: 88px 0; }
+  section.alt { background: var(--soft); }
+  .section-head { margin-bottom: 40px; }
+  .section-head .num { font-size: 13px; font-weight: 600; color: var(--accent); letter-spacing: 0.06em; text-transform: uppercase; }
+  .section-head h2 {
+    font-family: "Source Serif 4", Georgia, serif; font-weight: 600;
+    font-size: 34px; color: var(--ink); letter-spacing: -0.01em; margin-top: 6px;
+  }
+
+  /* About */
+  .about { display: grid; grid-template-columns: 1.4fr 1fr; gap: 56px; align-items: start; }
+  .about p { margin-bottom: 16px; font-size: 17px; }
+  .facts { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+  .facts div { display: flex; justify-content: space-between; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .facts div:last-child { border-bottom: 0; }
+  .facts span:first-child { color: var(--muted); }
+  .facts span:last-child { color: var(--ink); font-weight: 600; text-align: right; }
+
+  /* Featured project */
+  .featured {
+    background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 40px; margin-bottom: 28px;
+  }
+  .tag { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+  .featured h3 { font-size: 26px; color: var(--ink); margin: 8px 0 12px; letter-spacing: -0.01em; }
+  .featured > p { font-size: 17px; max-width: 760px; margin-bottom: 28px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+  .stat { background: var(--soft); border-radius: 10px; padding: 20px; }
+  .stat .v { font-size: 32px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; line-height: 1.1; }
+  .stat .l { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .featured ul { margin: 0 0 28px 20px; }
+  .featured li { margin-bottom: 8px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { font-size: 13px; font-weight: 500; color: var(--ink); background: var(--soft); border: 1px solid var(--line); padding: 4px 10px; border-radius: 6px; }
+  .featured .chips { margin-bottom: 28px; }
+
+  .links { display: flex; gap: 20px; font-weight: 600; font-size: 15px; }
+
+  /* Project grid */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card {
+    background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 28px; display: flex; flex-direction: column;
+    transition: border-color .15s, transform .15s;
+  }
+  .grid.two { grid-template-columns: repeat(2, 1fr); margin-bottom: 36px; }
+  .card.wide { grid-column: 1 / -1; }
+  .group-title { font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin: 12px 0 16px; }
+  .card:hover { border-color: #c8d0dc; transform: translateY(-2px); }
+  .card h3 { font-size: 19px; color: var(--ink); margin: 6px 0 10px; }
+  .card p { font-size: 15px; color: var(--text); margin-bottom: 20px; flex: 1; }
+  .card .chips { margin-bottom: 20px; }
+
+  /* Skills */
+  .skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .skill-group { border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; background: #fff; }
+  .skill-group h3 { font-size: 15px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 16px; }
+
+  /* Contact */
+  .contact { text-align: center; }
+  .contact h2 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: 38px; color: var(--ink); margin-bottom: 14px; }
+  .contact p { font-size: 18px; color: var(--muted); max-width: 560px; margin: 0 auto 32px; }
+  .contact .actions { justify-content: center; }
+
+  footer { border-top: 1px solid var(--line); padding: 28px 0; font-size: 14px; color: var(--muted); }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  @media (max-width: 860px) {
+    .about, .grid, .grid.two, .skills { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr; }
+    .featured { padding: 28px; }
+    nav a { margin-left: 18px; }
+    .hero { padding: 72px 0 64px; }
+    section { padding: 64px 0; }
+  }
+  @media (max-width: 520px) {
+    nav a:not(:last-child) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a href="#top" class="logo">Hsaung Thet Htar</a>
+    <nav>
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero" style="padding-top:96px;">
+    <div class="wrap">
+      <span class="eyebrow">Open to data analytics internships</span>
+      <h1>Hsaung Thet Htar</h1>
+      <p class="lead">Third-year Computer Engineering student at KMITL, turning messy real-world data into clear answers with Python, SQL and Excel.</p>
+      <div class="actions">
+        <a class="btn primary" href="#projects">View my work</a>
+        <a class="btn ghost" href="mailto:hsaungthethtar03@gmail.com">Get in touch</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="num">01 · About</div>
+        <h2>Engineering background, analyst mindset</h2>
+      </div>
+      <div class="about">
+        <div>
+          <p>I'm a Computer Engineering student at King Mongkut's Institute of Technology Ladkrabang (KMITL), and I want to build my career in data analytics.</p>
+          <p>I enjoy the full path from raw data to a decision: collecting and cleaning the data, asking the right questions in SQL, testing ideas with simple models, and presenting the results in a way people can act on.</p>
+          <p>My engineering training helps me write reliable code and be honest about the limits of the data I work with.</p>
+        </div>
+        <div class="facts">
+          <div><span>University</span><span>KMITL</span></div>
+          <div><span>Program</span><span>Computer Engineering</span></div>
+          <div><span>Year</span><span>3rd year</span></div>
+          <div><span>Focus</span><span>Data analytics</span></div>
+          <div><span>Based in</span><span>Bangkok, Thailand</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" class="alt">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="num">02 · Projects</div>
+        <h2>Selected work</h2>
+      </div>
+
+      <article class="featured">
+        <div class="tag">Featured · Data analysis</div>
+        <h3>When is Bangkok's air worst? PM2.5 analysis, 2017–2025</h3>
+        <p>An end-to-end analysis of nine years of daily PM2.5 readings in Bangkok: cleaning the data, answering questions in SQL, building a next-day warning model, and delivering an Excel dashboard that updates itself.</p>
+
+        <div class="stats">
+          <div class="stat"><div class="v">634</div><div class="l">days over Thailand's 24-hour PM2.5 limit (2017–2025)</div></div>
+          <div class="stat"><div class="v">58%</div><div class="l">of January days were over the limit, the worst month of the year</div></div>
+          <div class="stat"><div class="v">92%</div><div class="l">of over-limit days caught a day ahead, vs 72% for the baseline</div></div>
+        </div>
+
+        <ul>
+          <li>Loaded the data into SQLite and wrote queries for the worst months and the longest streaks (24 days in a row in early 2019).</li>
+          <li>Trained the forecast on 2016–2022 and tested it on 2023–2024, so it was judged on years it had never seen.</li>
+          <li>Tested a weekend feature, found it didn't improve the model (F1 stayed at 0.78), and removed it.</li>
+          <li>Converted WAQI's AQI values to Thailand's µg/m³ standard and documented the data's limits.</li>
+        </ul>
+
+        <div class="chips">
+          <span class="chip">Python</span><span class="chip">pandas</span><span class="chip">SQL / SQLite</span><span class="chip">Forecasting</span><span class="chip">Excel dashboard</span>
+        </div>
+        <div class="links">
+          <a href="https://github.com/HsaungThetHtar/bangkok-pm25-analysis" target="_blank" rel="noopener">View on GitHub →</a>
+        </div>
+      </article>
+
+      <h3 class="group-title">Team projects</h3>
+      <div class="grid two">
+        <article class="card">
+          <div class="tag">Data analysis · Machine learning</div>
+          <h3>Sleep &amp; Mental Health Analysis</h3>
+          <p>Analysed the CDC's 2024 National Health Interview Survey to test how sleep hours relate to depression, anxiety and psychological distress (t-tests, point-biserial and Spearman correlation). I added the model evaluation, comparing linear regression, decision tree and random forest with RMSE, MAE and R².</p>
+          <div class="chips"><span class="chip">Python</span><span class="chip">pandas</span><span class="chip">SciPy</span><span class="chip">scikit-learn</span><span class="chip">seaborn</span></div>
+          <div class="links"><a href="https://github.com/67011617-luu/mental-health-sleep-prediction" target="_blank" rel="noopener">View on GitHub →</a></div>
+        </article>
+
+        <article class="card">
+          <div class="tag">Data visualization · Machine learning</div>
+          <h3>Logistic Regression Visualizer</h3>
+          <p>An interactive single-page tool that shows how logistic regression learns: generate or edit a dataset, train step by step with gradient descent, and watch the decision boundary, probabilities and loss change.</p>
+          <div class="chips"><span class="chip">JavaScript</span><span class="chip">HTML / CSS</span><span class="chip">Gradient descent</span></div>
+          <div class="links"><a href="https://github.com/lulyn33/logistic-regression-visualizer" target="_blank" rel="noopener">View on GitHub →</a></div>
+        </article>
+
+        <article class="card">
+          <div class="tag">Full stack · AI</div>
+          <h3>CEiVoice</h3>
+          <p>An AI-assisted support ticket system. Users describe an issue in plain language and AI turns it into a structured ticket; admins assign staff and track progress on role-based dashboards with reporting charts.</p>
+          <div class="chips"><span class="chip">React</span><span class="chip">Node.js / Express</span><span class="chip">MongoDB</span><span class="chip">Recharts</span></div>
+          <div class="links"><a href="https://github.com/Phyo-Arkar-Win/CEiVoice" target="_blank" rel="noopener">View on GitHub →</a></div>
+        </article>
+
+        <article class="card">
+          <div class="tag">Algorithms · AI</div>
+          <h3>All Roads Lead to Bucharest</h3>
+          <p>A 3D visualizer for pathfinding on the classic Romania road map. It runs breadth-first search, uniform-cost search and A*, and animates the route city by city. I added the ALT landmark heuristic for A*.</p>
+          <div class="chips"><span class="chip">TypeScript</span><span class="chip">React</span><span class="chip">three.js</span><span class="chip">A* search</span></div>
+          <div class="links"><a href="https://github.com/MyayKhway/all-roads-lead-to-bucharest" target="_blank" rel="noopener">View on GitHub →</a></div>
+        </article>
+
+        <article class="card">
+          <div class="tag">Full stack · Healthcare</div>
+          <h3>MediQueue</h3>
+          <p>A clinic queue and booking system with separate views for patients, admins and doctors. Patients book and check in, admins manage the queue, and doctors call the next patient and add notes.</p>
+          <div class="chips"><span class="chip">TypeScript</span><span class="chip">Node.js</span><span class="chip">MongoDB</span></div>
+          <div class="links"><a href="https://github.com/HsaungThetHtar/Mediqueue" target="_blank" rel="noopener">View on GitHub →</a></div>
+        </article>
+
+        <article class="card">
+          <div class="tag">Full stack · Productivity</div>
+          <h3>Kanban To-Do App</h3>
+          <p>A task manager with Todo, Doing and Done columns. Each task has a deadline, tasks are sorted by date, and overdue ones are flagged in red. Built as a REST API with a MySQL database behind a responsive React front end.</p>
+          <div class="chips"><span class="chip">React</span><span class="chip">Node.js</span><span class="chip">MySQL</span><span class="chip">Tailwind CSS</span></div>
+          <div class="links"><a href="https://github.com/HsaungThetHtar/ToDo-group-" target="_blank" rel="noopener">View on GitHub →</a></div>
+        </article>
+
+        <article class="card wide">
+          <div class="tag">Hardware · Embedded</div>
+          <h3>60% Mechanical Keyboard</h3>
+          <p>A 60% mechanical keyboard built from scratch for a Physics Lab project: a custom PCB designed in KiCad and hand-soldered, with CircuitPython firmware (KMK) on an RP2040 controller, including macro keys for copy, paste, undo and redo.</p>
+          <div class="chips"><span class="chip">KiCad</span><span class="chip">CircuitPython</span><span class="chip">KMK</span><span class="chip">RP2040</span></div>
+          <div class="links"><a href="https://github.com/lulyn33/Keyboard60-" target="_blank" rel="noopener">View on GitHub →</a></div>
+        </article>
+      </div>
+
+      <h3 class="group-title">Individual projects</h3>
+      <div class="grid two">
+        <article class="card">
+          <div class="tag">Data collection</div>
+          <h3>Web Scraping</h3>
+          <p>Python scripts that collect data from the web: a job-listings scraper that gathers titles, companies, locations and summaries across several pages into a pandas table, and a live weather lookup.</p>
+          <div class="chips"><span class="chip">Python</span><span class="chip">BeautifulSoup</span><span class="chip">pandas</span></div>
+          <div class="links"><a href="https://github.com/HsaungThetHtar/webscraping" target="_blank" rel="noopener">View on GitHub →</a></div>
+        </article>
+
+        <article class="card">
+          <div class="tag">Python</div>
+          <h3>Python Projects</h3>
+          <p>A collection of smaller programs that built my Python foundations: calculation tools, desktop apps such as a calculator, countdown timer and clock, and games.</p>
+          <div class="chips"><span class="chip">Python</span></div>
+          <div class="links">
+            <a href="https://github.com/HsaungThetHtar/calculation" target="_blank" rel="noopener">Calculation</a>
+            <a href="https://github.com/HsaungThetHtar/app" target="_blank" rel="noopener">Apps</a>
+            <a href="https://github.com/HsaungThetHtar/game" target="_blank" rel="noopener">Games</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="num">03 · Skills</div>
+        <h2>Tools I work with</h2>
+      </div>
+      <div class="skills">
+        <div class="skill-group">
+          <h3>Data analysis</h3>
+          <div class="chips"><span class="chip">Python</span><span class="chip">pandas</span><span class="chip">SQL</span><span class="chip">SQLite</span><span class="chip">Excel</span><span class="chip">scikit-learn</span><span class="chip">SciPy</span><span class="chip">Statistics</span><span class="chip">Forecasting</span><span class="chip">Data visualization</span></div>
+        </div>
+        <div class="skill-group">
+          <h3>Data collection</h3>
+          <div class="chips"><span class="chip">Web scraping</span><span class="chip">BeautifulSoup</span><span class="chip">requests</span><span class="chip">Data cleaning</span></div>
+        </div>
+        <div class="skill-group">
+          <h3>Engineering</h3>
+          <div class="chips"><span class="chip">JavaScript</span><span class="chip">TypeScript</span><span class="chip">React</span><span class="chip">Node.js</span><span class="chip">MongoDB</span><span class="chip">MySQL</span><span class="chip">Git &amp; GitHub</span><span class="chip">Teamwork</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="alt contact">
+    <div class="wrap">
+      <h2>Let's work together</h2>
+      <p>I'm looking for data analytics internships and projects. I'd be glad to hear from you.</p>
+      <div class="actions">
+        <a class="btn primary" href="mailto:hsaungthethtar03@gmail.com">hsaungthethtar03@gmail.com</a>
+        <a class="btn ghost" href="https://github.com/HsaungThetHtar" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Hsaung Thet Htar</span>
+    <span>Computer Engineering · KMITL</span>
+  </div>
+</footer>
+
+</body>
+</html>
