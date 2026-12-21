@@ -354,6 +354,11 @@
       </div>
 
       <ul class="plist">
+        <li class="proj" id="p-spotify" data-tags="data solo">
+          <div><h3>Are songs getting shorter, sadder and louder?</h3><p class="kind"><b>Data analysis</b>, solo</p></div>
+          <p>An analysis of 27,591 Spotify songs from 1970 to 2019. The median song is 24% shorter than in the late 1980s, happiness scores fell from about 0.62 to 0.46 after 2010, and all six genres show the same shift. A model trained on older songs could barely predict the popularity of new ones from their sound alone.</p>
+          <div class="side"><div class="tools"><span class="tool">pandas</span><span class="tool">scikit-learn</span><span class="tool">matplotlib</span></div><a href="https://github.com/HsaungThetHtar/spotify-trends" target="_blank" rel="noopener">View code</a></div>
+        </li>
         <li class="proj" id="p-sleep" data-tags="data team">
           <div><h3>Sleep and mental health</h3><p class="kind"><b>Data analysis</b>, team project</p></div>
           <p>Used the CDC's 2024 National Health Interview Survey to test how sleep hours relate to depression, anxiety and psychological distress, with t-tests and correlation. I added the model evaluation, comparing linear regression, a decision tree and a random forest with RMSE, MAE and R².</p>
@@ -455,6 +460,7 @@
   (function () {
     var projects = [
       { id: 'pm25', name: 'Bangkok PM2.5', x: 0.93, y: 0.12, kind: 'star', anchor: 'end' },
+      { id: 'p-spotify', name: 'Spotify song trends', x: 0.84, y: 0.22, kind: 'data', anchor: 'end' },
       { id: 'p-sleep', name: 'Sleep and mental health', x: 0.9, y: 0.78, kind: 'data', anchor: 'end' },
       { id: 'p-logreg', name: 'Logistic regression', x: 0.72, y: 0.62, kind: 'data', anchor: 'end' },
       { id: 'p-scrape', name: 'Web scraping', x: 0.66, y: 0.3, kind: 'data', anchor: 'end' },
