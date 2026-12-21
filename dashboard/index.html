@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olist sales and delivery dashboard</title>
+<meta name="description" content="Interactive dashboard of 96,203 orders from a Brazilian online marketplace: sales, delivery and customer reviews by month, region and product category.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #eef1f0; --card: #ffffff; --ink: #18202b; --muted: #5d6874; --line: #dde2e6; --faint: #eef1f3;
+    --series: #257de0; --series-soft: #b6d5f8; --late: #dc3c3d; --focus: #f2a600;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #101317; --card: #181c21; --ink: #eceff2; --muted: #9aa4ae; --line: #2a3037; --faint: #20252b;
+    --series: #338ced; --series-soft: #1f3d63; --late: #eb6263; --focus: #d28e05;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font-family: "Archivo", system-ui, sans-serif; font-size: 15px; line-height: 1.5; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+  a { color: var(--series); }
+  button, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  header { padding: 28px 0 18px; }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  h1 { font-size: clamp(26px, 3.4vw, 38px); font-weight: 800; font-stretch: 88%; letter-spacing: -0.02em; line-height: 1.05; margin: 0; }
+  .sub { color: var(--muted); margin: 8px 0 0; max-width: 70ch; }
+  .links { display: flex; gap: 14px; align-items: center; font-size: 14px; white-space: nowrap; }
+  .theme { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); cursor: pointer; display: grid; place-items: center; }
+  .theme svg { width: 18px; height: 18px; }
+  :root[data-theme="dark"] .theme .moon, :root[data-theme="light"] .theme .sun { display: none; }
+
+  .filters { position: sticky; top: 0; z-index: 5; background: var(--page); padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .filters .wrap { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; }
+  .f label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+  .f select { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 30px 6px 10px; min-width: 120px; }
+  .reset { margin-left: auto; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  .reset[disabled] { opacity: .45; cursor: default; }
+
+  main { padding: 18px 0 40px; }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .kpi { background: var(--card); padding: 14px 16px; }
+  .kpi .label { font-size: 13px; color: var(--muted); }
+  .kpi .value { font-size: clamp(26px, 3vw, 36px); font-weight: 700; font-stretch: 75%; font-variant-numeric: tabular-nums; line-height: 1.1; margin-top: 2px; }
+  .kpi .note { font-size: 12.5px; color: var(--muted); }
+  .kpi.bad .value { color: var(--late); }
+
+  .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-top: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; min-width: 0; }
+  .card h2 { font-size: 17px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+  .card .hint { font-size: 13px; color: var(--muted); margin: 2px 0 10px; }
+  .span2 { grid-column: 1 / -1; }
+
+  svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart text { fill: var(--muted); font-size: 12px; font-family: inherit; }
+  .chart .grid line { stroke: var(--faint); }
+  .chart .base { stroke: var(--line); }
+  .chart .bar { fill: var(--series); }
+  .chart .bar.out { fill: var(--series-soft); }
+  .chart .hit { fill: transparent; cursor: default; }
+  .chart .hit:hover + .bar, .chart .bar.hover { opacity: .8; }
+  .chart .lineLate { stroke: var(--late); stroke-width: 2; fill: none; }
+  .chart .lineRev { stroke: var(--series); stroke-width: 2; fill: none; }
+  .chart .dot { stroke: var(--card); stroke-width: 2; }
+  .chart .range { fill: var(--faint); }
+  .chart .cross { stroke: var(--muted); stroke-dasharray: 3 3; }
+  .chart .vlabel { fill: var(--ink); font-weight: 600; }
+
+  .compare { display: grid; gap: 14px; margin-top: 6px; }
+  .cmp-row .top-line { display: flex; justify-content: space-between; font-size: 14px; }
+  .cmp-row .stars { font-size: 30px; font-weight: 700; font-stretch: 75%; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .cmp-track { height: 10px; background: var(--faint); border-radius: 5px; margin-top: 6px; overflow: hidden; }
+  .cmp-fill { height: 100%; background: var(--series); border-radius: 5px; }
+  .cmp-row.late .cmp-fill { background: var(--late); }
+  .cmp-row .meta { font-size: 13px; color: var(--muted); }
+  .takeaway { font-size: 14px; border-top: 1px solid var(--line); padding-top: 10px; margin: 4px 0 0; }
+
+  .list { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .list th { font-size: 12px; color: var(--muted); font-weight: 500; text-align: right; padding: 4px 8px; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  .list th:first-child, .list td:first-child { text-align: left; }
+  .list td { padding: 7px 8px; border-bottom: 1px solid var(--faint); text-align: right; font-size: 14px; white-space: nowrap; }
+  .list td:first-child { white-space: normal; }
+  .list tr.row { cursor: pointer; }
+  .list tr.row:hover td { background: var(--faint); }
+  .list tr.sel td { background: var(--faint); font-weight: 600; }
+  .list tr.dim td { opacity: .5; }
+  .rowbtn { all: unset; display: block; cursor: pointer; }
+  .rowbtn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .barcell { width: 38%; }
+  .barcell .b { position: relative; height: 14px; }
+  .barcell .rest { font-size: 12.5px; color: var(--muted); white-space: normal; text-align: left; }
+  .barcell .b span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--series); border-radius: 0 4px 4px 0; }
+  .latecell.hi { color: var(--late); font-weight: 600; }
+
+  details { margin-top: 8px; font-size: 13px; }
+  summary { cursor: pointer; color: var(--muted); }
+  details table { border-collapse: collapse; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  details td, details th { padding: 3px 10px 3px 0; text-align: right; border-bottom: 1px solid var(--faint); }
+  details th:first-child, details td:first-child { text-align: left; }
+
+  #tip { position: fixed; pointer-events: none; z-index: 20; background: var(--ink); color: var(--card); font-size: 13px; padding: 8px 10px; border-radius: 8px; line-height: 1.4; max-width: 240px; opacity: 0; transition: opacity .08s; }
+  #tip b { font-weight: 700; }
+  footer { color: var(--muted); font-size: 13px; padding-bottom: 40px; }
+  .sr { position: absolute; left: -9999px; }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .kpi:last-child { grid-column: 1 / -1; }
+    .links .txt { display: none; }
+  }
+  @media (max-width: 600px) {
+    .list .barcell { display: none; }
+    .list td, .list th { padding-left: 5px; padding-right: 5px; font-size: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) { #tip { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div>
+      <h1>Olist marketplace: sales, delivery and reviews</h1>
+      <p class="sub">96,203 delivered orders on a Brazilian online marketplace, January 2017 to August 2018. Filter by period, region or product, or click a row in the tables below. Money is in Brazilian reais (R$).</p>
+    </div>
+    <div class="links">
+      <a class="txt" href="https://github.com/HsaungThetHtar/olist-sales-dashboard" target="_blank" rel="noopener">Code</a>
+      <a class="txt" href="https://github.com/HsaungThetHtar/olist-sql-analysis" target="_blank" rel="noopener">SQL analysis</a>
+      <button class="theme" type="button" aria-label="Switch between light and dark mode">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="filters">
+  <div class="wrap" role="group" aria-label="Filters">
+    <div class="f"><label for="from">From</label><select id="from"></select></div>
+    <div class="f"><label for="to">To</label><select id="to"></select></div>
+    <div class="f"><label for="region">Region</label><select id="region"></select></div>
+    <div class="f"><label for="category">Product category</label><select id="category"></select></div>
+    <button class="reset" id="reset" type="button">Clear filters</button>
+  </div>
+</div>
+
+<main class="wrap">
+  <section class="kpis" aria-label="Key figures" aria-live="polite">
+    <div class="kpi"><div class="label">Sales</div><div class="value" id="k-sales"></div><div class="note">product prices, excluding shipping</div></div>
+    <div class="kpi"><div class="label">Orders</div><div class="value" id="k-orders"></div><div class="note" id="k-orders-note"></div></div>
+    <div class="kpi"><div class="label">Average order</div><div class="value" id="k-aov"></div><div class="note" id="k-ship"></div></div>
+    <div class="kpi bad"><div class="label">Delivered late</div><div class="value" id="k-late"></div><div class="note" id="k-days"></div></div>
+    <div class="kpi"><div class="label">Average review</div><div class="value" id="k-review"></div><div class="note" id="k-bad"></div></div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Sales by month</h2>
+      <p class="hint" id="sales-hint">Pale bars are outside the selected period.</p>
+      <svg class="chart" id="c-sales" role="img" aria-label="Bar chart of sales by month"></svg>
+      <details><summary>Show as table</summary><div id="t-sales"></div></details>
+    </section>
+
+    <section class="card">
+      <h2>Late orders get worse reviews</h2>
+      <p class="hint">Average review (1 to 5 stars) in the selected period</p>
+      <div class="compare" id="compare"></div>
+    </section>
+
+    <section class="card">
+      <h2>Late deliveries and reviews move together</h2>
+      <p class="hint">Share of orders delivered after the promised date, and the average review, by month</p>
+      <svg class="chart" id="c-late" role="img" aria-label="Line chart of late delivery share by month"></svg>
+      <svg class="chart" id="c-rev" role="img" aria-label="Line chart of average review by month" style="margin-top:6px"></svg>
+      <details><summary>Show as table</summary><div id="t-late"></div></details>
+    </section>
+
+    <section class="card">
+      <h2>Regions</h2>
+      <p class="hint">Click a region to filter</p>
+      <table class="list" id="t-region"></table>
+    </section>
+
+    <section class="card span2">
+      <h2>Product categories</h2>
+      <p class="hint">The 8 categories with the most sales. Each order counts under the category of its most expensive item. Click a category to filter.</p>
+      <table class="list" id="t-cat"></table>
+    </section>
+  </div>
+</main>
+
+<footer class="wrap">
+  <p>Data: <a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce" target="_blank" rel="noopener">Brazilian E-Commerce Public Dataset by Olist</a> (CC BY-NC-SA 4.0). A late order arrived on a later day than the date promised at purchase. Built by <a href="https://hsaungthethtar-bwrk8.ondigitalocean.app">Hsaung Thet Htar</a>.</p>
+</footer>
+<div id="tip" role="presentation"></div>
+
+<script>
+(async function () {
+  const D = await fetch('data.json').then(r => r.json());
+  const F = Object.fromEntries(D.fields.map((f, i) => [f, i]));
+  const months = D.months;
+  const monthName = m => new Date(m + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+  const shortMonth = m => new Date(m + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'short' });
+  const state = { from: 0, to: months.length - 1, region: -1, category: -1 };
+
+  // ---------- formatting ----------
+  const fmtInt = n => Math.round(n).toLocaleString('en-US');
+  const fmtMoney = n => n >= 1e6 ? 'R$' + (n / 1e6).toFixed(n >= 1e7 ? 1 : 2) + 'M' : n >= 1e3 ? 'R$' + Math.round(n / 1e3) + 'k' : 'R$' + Math.round(n);
+  const pct = (a, b) => b ? (100 * a / b) : NaN;
+  const fmtPct = v => isNaN(v) ? '–' : v.toFixed(1) + '%';
+  const fmtStar = v => isNaN(v) ? '–' : v.toFixed(2);
+
+  // ---------- aggregation ----------
+  function total(pred) {
+    const t = { orders: 0, sales: 0, freight: 0, late: 0, days: 0, reviews: 0, rsum: 0, bad: 0, lrev: 0, lsum: 0 };
+    for (const r of D.rows) {
+      if (!pred(r)) continue;
+      t.orders += r[F.orders]; t.sales += r[F.sales]; t.freight += r[F.freight]; t.late += r[F.late];
+      t.days += r[F.delivery_days]; t.reviews += r[F.reviews]; t.rsum += r[F.review_sum]; t.bad += r[F.bad_reviews];
+      t.lrev += r[F.late_reviews]; t.lsum += r[F.late_review_sum];
+    }
+    return t;
+  }
+  const inRange = r => r[F.month] >= state.from && r[F.month] <= state.to;
+  const inRegion = r => state.region < 0 || r[F.region] === state.region;
+  const inCat = r => state.category < 0 || r[F.category] === state.category;
+
+  // ---------- tooltip ----------
+  const tip = document.getElementById('tip');
+  function showTip(e, html) {
+    tip.innerHTML = html; tip.style.opacity = 1;
+    const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8);
+    const y = e.clientY - tip.offsetHeight - 12 < 0 ? e.clientY + 16 : e.clientY - tip.offsetHeight - 12;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  }
+  const hideTip = () => { tip.style.opacity = 0; };
+
+  // ---------- svg helpers ----------
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, parent) {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function niceMax(v) {
+    if (!(v > 0)) return 1;
+    const p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
+  }
+  function frame(svg, H, yMax, yFmt, ticks, noX) {
+    svg.innerHTML = '';
+    const W = Math.max(svg.clientWidth || svg.parentNode.clientWidth - 36, 280);
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const M = { l: 48, r: 8, t: 10, b: noX ? 6 : 24 };
+    const iw = W - M.l - M.r, ih = H - M.t - M.b;
+    const g = el('g', { class: 'grid' }, svg);
+    for (let i = 0; i <= ticks; i++) {
+      const v = yMax * i / ticks, y = M.t + ih - ih * v / yMax;
+      if (i > 0) el('line', { x1: M.l, x2: W - M.r, y1: y, y2: y }, g);
+      const t = el('text', { x: M.l - 8, y: y + 4, 'text-anchor': 'end' }, svg); t.textContent = yFmt(v);
+    }
+    el('line', { class: 'base', x1: M.l, x2: W - M.r, y1: M.t + ih, y2: M.t + ih }, svg);
+    const step = iw / months.length;
+    const every = step < 22 ? 3 : step < 36 ? 2 : 1;
+    months.forEach((m, i) => {
+      if (noX) return;
+      const last = months.length - 1;
+      if (i % every && i !== last) return;
+      if (i !== last && last - i < every) return;
+      const t = el('text', { x: M.l + step * (i + 0.5), y: H - 6, 'text-anchor': 'middle' }, svg);
+      t.textContent = m.endsWith('-01') || i === 0 ? shortMonth(m) + ' ' + m.slice(2, 4) : shortMonth(m);
+    });
+    return { W, M, iw, ih, step, y: v => M.t + ih - ih * v / yMax };
+  }
+
+  // ---------- monthly sales bars ----------
+  function drawSales() {
+    const svg = document.getElementById('c-sales');
+    const per = months.map((m, i) => total(r => r[F.month] === i && inRegion(r) && inCat(r)));
+    const max = niceMax(Math.max(...per.map(p => p.sales)));
+    const axisMoney = v => v === 0 ? '0' : v >= 1e6 ? 'R$' + +(v / 1e6).toFixed(2) + 'M' : 'R$' + Math.round(v / 1e3) + 'k';
+    const f = frame(svg, 250, max, axisMoney, 4);
+    const bw = Math.max(Math.min(f.step - 4, 34), 3);
+    per.forEach((p, i) => {
+      const x = f.M.l + f.step * i + (f.step - bw) / 2, y = f.y(p.sales), h = f.M.t + f.ih - y;
+      const out = i < state.from || i > state.to;
+      const r = Math.min(4, bw / 2, h);
+      // bar with rounded top corners, anchored to the baseline
+      const d = h <= 0 ? '' : `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + bw - r}Q${x + bw},${y} ${x + bw},${y + r}V${y + h}Z`;
+      const hit = el('rect', { class: 'hit', x: f.M.l + f.step * i, y: f.M.t, width: f.step, height: f.ih }, svg);
+      const bar = el('path', { class: 'bar' + (out ? ' out' : ''), d }, svg);
+      hit.addEventListener('mousemove', e => { bar.classList.add('hover'); showTip(e, `<b>${monthName(months[i])}</b><br>Sales ${fmtMoney(p.sales)}<br>${fmtInt(p.orders)} orders`); });
+      hit.addEventListener('mouseleave', () => { bar.classList.remove('hover'); hideTip(); });
+    });
+    // direct label on the highest bar only
+    const best = per.reduce((b, p, i) => p.sales > per[b].sales ? i : b, 0);
+    if (per[best].sales > 0) {
+      const t = el('text', { class: 'vlabel', x: f.M.l + f.step * (best + 0.5), y: f.y(per[best].sales) - 6, 'text-anchor': 'middle' }, svg);
+      t.textContent = fmtMoney(per[best].sales);
+    }
+    document.getElementById('t-sales').innerHTML = table(['Month', 'Orders', 'Sales (R$)'], per.map((p, i) => [monthName(months[i]), fmtInt(p.orders), fmtInt(p.sales)]));
+  }
+
+  // ---------- late share and review: two small charts sharing the x axis ----------
+  function drawLines() {
+    const per = months.map((m, i) => total(r => r[F.month] === i && inRegion(r) && inCat(r)));
+    const late = per.map(p => pct(p.late, p.orders));
+    const rev = per.map(p => p.reviews ? p.rsum / p.reviews : NaN);
+    line('c-late', late, niceMax(Math.max(10, ...late.filter(v => !isNaN(v)))), v => v.toFixed(0) + '%', 'lineLate', 'var(--late)', (i) => `<b>${monthName(months[i])}</b><br>${fmtPct(late[i])} delivered late<br>${fmtInt(per[i].late)} of ${fmtInt(per[i].orders)} orders`);
+    line('c-rev', rev, 5, v => v.toFixed(0) + '★', 'lineRev', 'var(--series)', (i) => `<b>${monthName(months[i])}</b><br>Average review ${fmtStar(rev[i])}<br>${fmtInt(per[i].reviews)} reviews`, 3);
+    document.getElementById('t-late').innerHTML = table(['Month', 'Delivered late', 'Average review'], per.map((p, i) => [monthName(months[i]), fmtPct(late[i]), fmtStar(rev[i])]));
+  }
+  function line(id, vals, yMax, yFmt, cls, color, tipHtml, yMin) {
+    const svg = document.getElementById(id);
+    yMin = yMin || 0;
+    const f = frame(svg, id === 'c-late' ? 132 : 150, yMax - yMin, v => yFmt(v + yMin), 2, id === 'c-late');
+    const Y = v => f.y(v - yMin);
+    // shade the selected period
+    if (state.from > 0 || state.to < months.length - 1)
+      svg.insertBefore(el('rect', { class: 'range', x: f.M.l + f.step * state.from, y: f.M.t, width: f.step * (state.to - state.from + 1), height: f.ih }), svg.firstChild);
+    let d = '', pen = false;
+    vals.forEach((v, i) => {
+      if (isNaN(v)) { pen = false; return; }
+      d += (pen ? 'L' : 'M') + (f.M.l + f.step * (i + 0.5)) + ',' + Y(v); pen = true;
+    });
+    el('path', { class: cls, d }, svg);
+    const cross = el('line', { class: 'cross', y1: f.M.t, y2: f.M.t + f.ih, opacity: 0 }, svg);
+    const dot = el('circle', { class: 'dot', r: 5, fill: color, opacity: 0 }, svg);
+    // label the peak (late) or the low point (review)
+    const pick = cls === 'lineLate' ? Math.max : Math.min;
+    const valid = vals.map((v, i) => [v, i]).filter(p => !isNaN(p[0]));
+    if (valid.length) {
+      const target = pick(...valid.map(p => p[0]));
+      const i = valid.find(p => p[0] === target)[1];
+      const x = f.M.l + f.step * (i + 0.5), y = Y(target);
+      const t = el('text', { class: 'vlabel', x, y: cls === 'lineLate' ? y - 8 : y + 16, 'text-anchor': i > months.length - 4 ? 'end' : 'middle' }, svg);
+      t.textContent = cls === 'lineLate' ? fmtPct(target) + ' late, ' + shortMonth(months[i]) : fmtStar(target) + ' stars';
+    }
+    const hit = el('rect', { class: 'hit', x: f.M.l, y: f.M.t, width: f.iw, height: f.ih }, svg);
+    hit.addEventListener('mousemove', e => {
+      const box = svg.getBoundingClientRect();
+      const sx = (e.clientX - box.left) * (f.W / box.width);
+      const i = Math.max(0, Math.min(months.length - 1, Math.floor((sx - f.M.l) / f.step)));
+      if (isNaN(vals[i])) return;
+      const x = f.M.l + f.step * (i + 0.5);
+      cross.setAttribute('x1', x); cross.setAttribute('x2', x); cross.setAttribute('opacity', 1);
+      dot.setAttribute('cx', x); dot.setAttribute('cy', Y(vals[i])); dot.setAttribute('opacity', 1);
+      showTip(e, tipHtml(i));
+    });
+    hit.addEventListener('mouseleave', () => { cross.setAttribute('opacity', 0); dot.setAttribute('opacity', 0); hideTip(); });
+  }
+
+  // ---------- KPIs ----------
+  function drawKpis() {
+    const t = total(r => inRange(r) && inRegion(r) && inCat(r));
+    const all = total(inRange);
+    const set = (id, v) => { document.getElementById(id).textContent = v; };
+    set('k-sales', fmtMoney(t.sales));
+    set('k-orders', fmtInt(t.orders));
+    set('k-orders-note', state.region < 0 && state.category < 0 ? `${state.to - state.from + 1} months` : `${fmtPct(pct(t.orders, all.orders))} of all orders in the period`);
+    set('k-aov', t.orders ? 'R$' + Math.round(t.sales / t.orders) : '–');
+    set('k-ship', t.sales ? `plus ${fmtPct(pct(t.freight, t.sales))} for shipping` : '');
+    set('k-late', fmtPct(pct(t.late, t.orders)));
+    set('k-days', t.orders ? `${(t.days / t.orders).toFixed(1)} days to arrive on average` : '');
+    set('k-review', fmtStar(t.reviews ? t.rsum / t.reviews : NaN));
+    set('k-bad', t.reviews ? `${fmtPct(pct(t.bad, t.reviews))} gave 1 or 2 stars` : '');
+  }
+
+  // ---------- late vs on-time comparison ----------
+  function drawCompare() {
+    const t = total(r => inRange(r) && inRegion(r) && inCat(r));
+    const onN = t.reviews - t.lrev, onAvg = onN ? (t.rsum - t.lsum) / onN : NaN;
+    const lateAvg = t.lrev ? t.lsum / t.lrev : NaN;
+    const row = (cls, name, avg, n) => `
+      <div class="cmp-row ${cls}">
+        <div class="top-line"><span>${name}</span><span class="meta">${fmtInt(n)} reviewed orders</span></div>
+        <div class="stars">${fmtStar(avg)}</div>
+        <div class="cmp-track" aria-hidden="true"><div class="cmp-fill" style="width:${isNaN(avg) ? 0 : avg / 5 * 100}%"></div></div>
+      </div>`;
+    const gap = onAvg - lateAvg;
+    document.getElementById('compare').innerHTML =
+      row('', 'On time or early', onAvg, onN) + row('late', 'Late', lateAvg, t.lrev) +
+      `<p class="takeaway">${isNaN(gap) ? 'No late orders in this selection.' : `Late orders score <b>${gap.toFixed(1)} stars lower</b>. They are ${fmtPct(pct(t.late, t.orders))} of orders in this selection.`}</p>`;
+  }
+
+  // ---------- region and category tables ----------
+  function drawList(id, names, key, selected, onPick, firstCol) {
+    const per = names.map((n, i) => total(r => inRange(r) && r[F[key]] === i && (key === 'region' ? inCat(r) : inRegion(r))));
+    const isOther = i => key === 'category' && names[i] === 'Other';
+    const max = Math.max(...per.filter((p, i) => !isOther(i)).map(p => p.sales)) || 1;
+    const allSales = per.reduce((a, p) => a + p.sales, 0);
+    const allLate = total(r => inRange(r) && inRegion(r) && inCat(r));
+    const avgLate = pct(allLate.late, allLate.orders);
+    let h = `<thead><tr><th>${firstCol}</th><th class="barcell" style="text-align:left">Sales</th><th>Orders</th><th><abbr title="Average days from purchase to delivery">Days</abbr></th><th>Late</th><th>Review</th></tr></thead><tbody>`;
+    for (let i = 0; i < names.length; i++) {
+      const p = per[i], late = pct(p.late, p.orders);
+      const cls = 'row' + (selected === i ? ' sel' : selected >= 0 ? ' dim' : '');
+      h += `<tr class="${cls}" data-i="${i}">
+        <td><button class="rowbtn" type="button" aria-pressed="${selected === i}">${names[i]}</button></td>
+        <td class="barcell">${isOther(i) ? `<div class="rest">${fmtPct(pct(p.sales, allSales))} of sales, spread over many smaller categories</div>` : `<div class="b" title="${fmtMoney(p.sales)}"><span style="width:${100 * p.sales / max}%"></span></div>`}</td>
+        <td>${fmtInt(p.orders)}</td>
+        <td>${p.orders ? (p.days / p.orders).toFixed(1) : '–'}</td>
+        <td class="latecell${late > avgLate * 1.5 ? ' hi' : ''}">${fmtPct(late)}</td>
+        <td>${fmtStar(p.reviews ? p.rsum / p.reviews : NaN)}</td></tr>`;
+    }
+    const tbl = document.getElementById(id);
+    tbl.innerHTML = h + '</tbody>';
+    tbl.querySelectorAll('tr.row').forEach(tr => {
+      const i = +tr.dataset.i, p = per[i];
+      tr.addEventListener('click', () => onPick(selected === i ? -1 : i));
+      const bar = tr.querySelector('.b');
+      if (!bar) return;
+      bar.addEventListener('mousemove', e => showTip(e, `<b>${names[i]}</b><br>Sales ${fmtMoney(p.sales)}<br>Average order R$${p.orders ? Math.round(p.sales / p.orders) : 0}`));
+      bar.addEventListener('mouseleave', hideTip);
+    });
+  }
+
+  function table(head, rows) {
+    return '<table><thead><tr>' + head.map(h => `<th>${h}</th>`).join('') + '</tr></thead><tbody>' +
+      rows.map(r => '<tr>' + r.map(v => `<td>${v}</td>`).join('') + '</tr>').join('') + '</tbody></table>';
+  }
+
+  // ---------- filters ----------
+  const $ = id => document.getElementById(id);
+  const opt = (v, t) => `<option value="${v}">${t}</option>`;
+  $('from').innerHTML = months.map((m, i) => opt(i, monthName(m))).join('');
+  $('to').innerHTML = months.map((m, i) => opt(i, monthName(m))).join('');
+  $('region').innerHTML = opt(-1, 'All regions') + D.regions.map((r, i) => opt(i, r)).join('');
+  $('category').innerHTML = opt(-1, 'All categories') + D.categories.map((c, i) => opt(i, c)).join('');
+
+  function sync() {
+    $('from').value = state.from; $('to').value = state.to;
+    $('region').value = state.region; $('category').value = state.category;
+    $('reset').disabled = state.from === 0 && state.to === months.length - 1 && state.region < 0 && state.category < 0;
+  }
+  function render() {
+    sync(); drawKpis(); drawSales(); drawCompare(); drawLines();
+    drawList('t-region', D.regions, 'region', state.region, i => { state.region = i; render(); }, 'Region');
+    drawList('t-cat', D.categories, 'category', state.category, i => { state.category = i; render(); }, 'Category');
+  }
+  $('from').addEventListener('change', e => { state.from = +e.target.value; if (state.to < state.from) state.to = state.from; render(); });
+  $('to').addEventListener('change', e => { state.to = +e.target.value; if (state.from > state.to) state.from = state.to; render(); });
+  $('region').addEventListener('change', e => { state.region = +e.target.value; render(); });
+  $('category').addEventListener('change', e => { state.category = +e.target.value; render(); });
+  $('reset').addEventListener('click', () => { Object.assign(state, { from: 0, to: months.length - 1, region: -1, category: -1 }); render(); });
+
+  document.querySelector('.theme').addEventListener('click', () => {
+    const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem('theme', t); } catch (e) {}
+  });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 120); });
+  render();
+})();
+</script>
+</body>
+</html>
